@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/apex/log"
 	externalip "github.com/glendc/go-external-ip"
+	"github.com/plgd-dev/hub/v2/pkg/log"
 )
 
 func getExternalIP() (net.IP, error) {
