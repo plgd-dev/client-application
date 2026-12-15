@@ -40,8 +40,14 @@ jobs:
         if: ${{ github.ref == 'refs/heads/main' }}
         run: bash <(curl -s https://codecov.io/bash)
 
+      - name: Remove the test environment data
+        # the containers own these directories, so the scanner cannot read them
+        run: |
+          docker rm -f mongo nats devsim || true
+          sudo rm -rf .tmp/mongo .tmp/jetstream .tmp/devsim
+
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
+        uses: SonarSource/sonarqube-scan-action@v5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
