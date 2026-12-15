@@ -114,6 +114,20 @@ func copyFile(target string, perm fs.FileMode, tr io.Reader) error {
 	return f.Close()
 }
 
+// extractionTarget returns the path where the archive entry is extracted. It rejects entries that would be
+// written outside of root ("zip slip"); an empty name is the archived file itself, which is extracted to root.
+func extractionTarget(root, entryName string) (string, error) {
+	name := filepath.FromSlash(entryName)
+	if name != "" && !filepath.IsLocal(name) {
+		return "", fmt.Errorf("%s: target is outside of the destination directory", entryName)
+	}
+	target := filepath.Clean(filepath.Join(root, name))
+	if target != root && !strings.HasPrefix(target, root+string(filepath.Separator)) {
+		return "", fmt.Errorf("%s: target is outside of the destination directory", entryName)
+	}
+	return target, nil
+}
+
 // Untar takes a destination path and a reader; a tar reader loops over the tarfile
 // creating the file structure at 'dst' along the way, and writing any files
 func Untar(dst string, r io.Reader) error {
@@ -142,13 +156,10 @@ func Untar(dst string, r io.Reader) error {
 		case header == nil:
 			continue
 		}
-		// reject entries that would be written outside of dst ("zip slip");
-		// an empty name is the archived file itself, which is extracted to dst
-		name := filepath.FromSlash(header.Name)
-		if name != "" && !filepath.IsLocal(name) {
-			return fmt.Errorf("%s: target is outside of the destination directory", header.Name)
+		target, err := extractionTarget(root, header.Name)
+		if err != nil {
+			return err
 		}
-		target := filepath.Join(root, name)
 
 		// the following switch could also be done using fi.Mode(), not sure if there
 		// a benefit of using one vs. the other.
