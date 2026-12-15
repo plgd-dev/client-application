@@ -38,7 +38,9 @@ jobs:
 
       - name: Publish the coverage for main branch
         if: ${{ github.ref == 'refs/heads/main' }}
-        run: bash <(curl -s https://codecov.io/bash)
+        uses: codecov/codecov-action@v5
+        with:
+          files: .tmp/coverage.txt
 
       - name: Remove the test environment data
         # the containers own these directories, so the scanner cannot read them

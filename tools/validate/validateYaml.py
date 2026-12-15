@@ -35,7 +35,7 @@ def validate_yaml_key_format(key):
   """Check that key begins with lower-case letter and contains only supported characters."""
   valid = True
   # must be alphanumeric
-  if not re.match("^[a-z0-9][a-zA-Z0-9_]*$", key):
+  if not re.match(r"^[a-z0-9]\w*$", key, re.ASCII):
     valid = False
 
   if args.verbose:
@@ -74,8 +74,8 @@ def find_and_validate_yaml_files(dir = ROOT_DIRECTORY):
   """Find all yaml files in directory and validate them."""
 
   valid = True
-  exclude_dirs = set(["dependency", "templates", ".github"])
-  exclude_filenames = set(["swagger.yaml"])
+  exclude_dirs = {"dependency", "templates", ".github"}
+  exclude_filenames = {"swagger.yaml"}
   for root, dirnames, filenames in os.walk(dir, topdown=True):
     dirnames[:] = [d for d in dirnames if d not in exclude_dirs]
     for filename in fnmatch.filter(filenames, "*.yaml"):

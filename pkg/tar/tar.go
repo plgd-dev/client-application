@@ -124,6 +124,10 @@ func Untar(dst string, r io.Reader) error {
 	defer func() {
 		_ = gzr.Close()
 	}()
+	root, err := filepath.Abs(dst)
+	if err != nil {
+		return err
+	}
 	tr := tar.NewReader(gzr)
 	for {
 		header, err := tr.Next()
@@ -138,17 +142,13 @@ func Untar(dst string, r io.Reader) error {
 		case header == nil:
 			continue
 		}
-		// Good: Check that path does not contain ".." before using it
-		// If this check is ignored then there's a possibility of
-		// arbitrary file write during zip extraction — "zip slip".
-		// https://deepsource.io/gh/friendsofshopware/shopware-cli/issue/GSC-G305/occurrences
-		if strings.Contains(header.Name, "..") {
-			return fmt.Errorf("%s: target contains '..': security issue G305", header.Name)
+		// reject entries that would be written outside of dst ("zip slip");
+		// an empty name is the archived file itself, which is extracted to dst
+		name := filepath.FromSlash(header.Name)
+		if name != "" && !filepath.IsLocal(name) {
+			return fmt.Errorf("%s: target is outside of the destination directory", header.Name)
 		}
-		target, err := filepath.Abs(filepath.Join(dst, header.Name)) //nolint:gosec
-		if err != nil {
-			return err
-		}
+		target := filepath.Join(root, name)
 
 		// the following switch could also be done using fi.Mode(), not sure if there
 		// a benefit of using one vs. the other.

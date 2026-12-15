@@ -39,7 +39,8 @@ func (s *ClientApplicationServer) InitializeRemoteProvisioning(ctx context.Conte
 	}
 	cfg := s.GetConfig()
 	cfg.Clients.Device.COAP.TLS.Authentication = configDevice.AuthenticationX509
-	devService, err := serviceDevice.New(context.Background(), func() configDevice.Config {
+	// the device service outlives the request, so it must not be canceled with it
+	devService, err := serviceDevice.New(context.WithoutCancel(ctx), func() configDevice.Config {
 		return cfg.Clients.Device
 	}, s.logger)
 	if err != nil {
@@ -100,7 +101,8 @@ func (s *ClientApplicationServer) initWithPSK(ctx context.Context, subjectUUID, 
 		return err
 	}
 	cfg.RemoteProvisioning.Mode = pb.RemoteProvisioning_MODE_NONE
-	devService, err := serviceDevice.New(context.Background(), func() configDevice.Config {
+	// the device service outlives the request, so it must not be canceled with it
+	devService, err := serviceDevice.New(context.WithoutCancel(ctx), func() configDevice.Config {
 		return cfg.Clients.Device
 	}, s.logger)
 	if err != nil {

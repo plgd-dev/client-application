@@ -9,7 +9,7 @@
 set -e
 
 usage() {
-	local readonly EXIT_STATUS=$1
+	local -r exit_status=$1
 
 cat << HELP_USAGE
 Usage: $(basename $0) [-aghs]
@@ -24,7 +24,7 @@ Options:
     -s / --submodules-only  upgrade only git submodules
 HELP_USAGE
 
-	exit ${EXIT_STATUS}
+	exit "${exit_status}"
 }
 
 UPGRADE_GOLANG_ONLY=0
@@ -74,21 +74,21 @@ while getopts "aghs-:" optchar; do
 	esac
 done
 
-if [ $UPGRADE_GOLANG_ONLY -eq 1 -a $UPGRADE_SUBMODULES_ONLY -eq 1 ]; then
+if [[ $UPGRADE_GOLANG_ONLY -eq 1 && $UPGRADE_SUBMODULES_ONLY -eq 1 ]]; then
 	echo "ERROR: Cannot combine -g (--golang-only) and -s (--submodules-only) options " >&2
 	usage 1
 fi
 
-if [ $UPGRADE_GOLANG_ALL_DEPENDENCIES -eq 1 -a $UPGRADE_SUBMODULES_ONLY -eq 1 ]; then
+if [[ $UPGRADE_GOLANG_ALL_DEPENDENCIES -eq 1 && $UPGRADE_SUBMODULES_ONLY -eq 1 ]]; then
 	echo "ERROR: Cannot combine -a (--golang-all) and -s (--submodules-only) options " >&2
 	usage 1
 fi
 
 readonly SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 
-if [ $UPGRADE_SUBMODULES_ONLY -ne 1 ]; then
+if [[ $UPGRADE_SUBMODULES_ONLY -ne 1 ]]; then
 	readonly UPGRADE_MODULES_SH=$SCRIPT_DIR/upgrade-go-modules.sh
-	if [ $UPGRADE_GOLANG_ALL_DEPENDENCIES -eq 1 ]; then
+	if [[ $UPGRADE_GOLANG_ALL_DEPENDENCIES -eq 1 ]]; then
 		"$UPGRADE_MODULES_SH" --all
 	else
 		"$UPGRADE_MODULES_SH"
@@ -96,7 +96,7 @@ if [ $UPGRADE_SUBMODULES_ONLY -ne 1 ]; then
 fi
 
 
-if [ $UPGRADE_GOLANG_ONLY -ne 1 ]; then
+if [[ $UPGRADE_GOLANG_ONLY -ne 1 ]]; then
 	readonly REPOSITORY_DIR=$(cd "${SCRIPT_DIR}/../.." &> /dev/null && pwd)
 	cd "${REPOSITORY_DIR}"
 	git submodule update --remote

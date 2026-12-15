@@ -348,7 +348,7 @@ func NewClientApplicationServer(ctx context.Context, opts ...ClientApplicationSe
 type ClientApplicationGetDevicesServer struct {
 	grpc.ServerStream
 	Devices []*grpcgwPb.Device
-	Ctx     context.Context
+	Ctx     context.Context // NOSONAR: returned by Context() of the grpc.ServerStream interface
 }
 
 func NewClientApplicationGetDevicesServer(ctx context.Context) *ClientApplicationGetDevicesServer {

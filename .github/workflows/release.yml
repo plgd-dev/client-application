@@ -45,9 +45,8 @@ jobs:
         run: go tool dist list
 
       - name: Install syft
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-          syft version
+        id: syft
+        uses: anchore/sbom-action/download-syft@v0
 
       - name: Set ui_file
         id: vars

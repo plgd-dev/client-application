@@ -28,8 +28,8 @@ jobs:
 
       - name: Install and run errcheck
         run: |
-          export PATH=${PATH}:`go env GOPATH`/bin
-          go install github.com/kisielk/errcheck@latest
+          export PATH="${PATH}:$(go env GOPATH)/bin"
+          go install github.com/kisielk/errcheck@v1.30.0
           errcheck ./...
 
       # aligncheck doesn't yet support go1.18

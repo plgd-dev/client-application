@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* eslint-disable strict */
 'use strict'
 
 const _ = require('shelljs')

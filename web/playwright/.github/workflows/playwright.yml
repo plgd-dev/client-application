@@ -14,11 +14,11 @@ jobs:
       with:
         node-version: 16
     - name: Install dependencies
-      run: npm ci
+      run: npm ci --ignore-scripts
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      run: ./node_modules/.bin/playwright install --with-deps
     - name: Run Playwright tests
-      run: npx playwright test
+      run: ./node_modules/.bin/playwright test
     - uses: actions/upload-artifact@v4
       if: always()
       with:

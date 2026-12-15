@@ -53,5 +53,5 @@ const BaseComponent = () => {
     )
 }
 
-const root = createRoot(document.getElementById('root') as Element)
+const root = createRoot(document.getElementById('root')!)
 root.render(<BaseComponent />)

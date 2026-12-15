@@ -40,7 +40,7 @@ type remoteSign struct {
 	getCSRChan          chan []byte
 	certificateSignChan chan []byte
 	cancel              context.CancelFunc
-	ctx                 context.Context
+	ctx                 context.Context // NOSONAR: bounds the whole remote signing session, which spans several requests
 }
 
 func (s *remoteSign) Close(err error) {
@@ -114,7 +114,7 @@ func (s *remoteSign) ReadCSR(ctx context.Context) ([]byte, error) {
 	}
 }
 
-func deviceStateID(device uuid.UUID, state uuid.UUID) uuid.UUID {
+func deviceStateID(device, state uuid.UUID) uuid.UUID {
 	return uuid.NewSHA1(device, state[:])
 }
 
