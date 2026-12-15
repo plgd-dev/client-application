@@ -45,7 +45,7 @@ func New(config configGrpc.Config, clientApplicationServer *ClientApplicationSer
 		return nil, fmt.Errorf("cannot create grpc server options: %w", err)
 	}
 
-	server, err := pkgGrpcServer.New(config, fileWatcher, logger, opts...)
+	server, err := pkgGrpcServer.New(config, fileWatcher, logger, tracerProvider, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("cannot create grpc server: %w", err)
 	}

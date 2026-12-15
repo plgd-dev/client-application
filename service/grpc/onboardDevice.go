@@ -51,7 +51,7 @@ func setACLForCloud(ctx context.Context, p *core.ProvisioningClient, cloudID str
 
 	for _, acl := range acls.AccessControlList {
 		if acl.Subject.Subject_Device != nil {
-			if acl.Subject.Subject_Device.DeviceID == cloudID {
+			if acl.Subject.DeviceID == cloudID {
 				return nil
 			}
 		}

@@ -123,7 +123,7 @@ func TestClientApplicationServerGetDevices(t *testing.T) {
 				require.NoError(t, err)
 				got = append(got, &dev)
 			}
-			require.Equal(t, len(tt.want), len(got))
+			require.Len(t, got, len(tt.want))
 		})
 	}
 }

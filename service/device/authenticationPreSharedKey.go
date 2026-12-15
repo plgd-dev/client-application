@@ -22,7 +22,7 @@ import (
 	"crypto/x509"
 
 	"github.com/google/uuid"
-	"github.com/pion/dtls/v2"
+	"github.com/pion/dtls/v3"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
 	"github.com/plgd-dev/device/v2/client/core"
 	"github.com/plgd-dev/device/v2/pkg/net/coap"

@@ -26,23 +26,23 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"sync/atomic"
 	"time"
 
-	"github.com/pion/dtls/v2"
+	"github.com/pion/dtls/v3"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
 	"github.com/plgd-dev/device/v2/client/core"
 	"github.com/plgd-dev/device/v2/pkg/net/coap"
 	"github.com/plgd-dev/go-coap/v3/tcp"
 	"github.com/plgd-dev/go-coap/v3/udp"
 	"github.com/plgd-dev/kit/v2/security/generateCertificate"
-	"go.uber.org/atomic"
 )
 
 type authenticationX509 struct {
 	config      configDevice.Config
 	privateKey  atomic.Pointer[ecdsa.PrivateKey]
 	certificate atomic.Pointer[tls.Certificate]
-	owner       atomic.String
+	owner       atomic.Pointer[string]
 }
 
 func newAuthenticationX509(config configDevice.Config) *authenticationX509 {
@@ -205,7 +205,7 @@ func (s *authenticationX509) SetIdentityCertificate(owner string, chainPem []byt
 	if err := s.updateCertificate(crt); err != nil {
 		return fmt.Errorf("cannot update certificate: %w", err)
 	}
-	s.owner.Store(owner)
+	s.owner.Store(&owner)
 	return nil
 }
 
@@ -236,9 +236,12 @@ func (s *authenticationX509) IsInitialized() bool {
 func (s *authenticationX509) Reset() {
 	s.certificate.Store((*tls.Certificate)(nil))
 	s.privateKey.Store((*ecdsa.PrivateKey)(nil))
-	s.owner.Store("")
+	s.owner.Store(nil)
 }
 
 func (s *authenticationX509) GetOwner() string {
-	return s.owner.Load()
+	if owner := s.owner.Load(); owner != nil {
+		return *owner
+	}
+	return ""
 }

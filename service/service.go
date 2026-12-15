@@ -20,6 +20,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"sync/atomic"
 
 	"github.com/plgd-dev/client-application/service/config"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
@@ -33,7 +34,6 @@ import (
 	"github.com/plgd-dev/hub/v2/pkg/service"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
-	"go.uber.org/atomic"
 )
 
 const serviceName = "client-application"
@@ -59,7 +59,7 @@ func newGrpcService(config config.Config, clientApplicationServer *grpc.ClientAp
 	}
 	addr := getAddress(grpcService.Address())
 	insecure := ""
-	if !config.APIs.GRPC.Config.TLS.Enabled {
+	if !config.APIs.GRPC.TLS.Enabled {
 		insecure = " (insecure)"
 	}
 	log.Infof("gRPC API available on %s%v", addr, insecure)
@@ -92,18 +92,19 @@ func closeServicesOnError(err error, services []service.APIService) error {
 func New(ctx context.Context, cfg config.Config, info *configGrpc.ServiceInformation, fileWatcher *fsnotify.Watcher, logger log.Logger) (*service.Service, error) {
 	tracerProvider := noop.NewTracerProvider()
 	var closerFunc fn.FuncList
-	config := atomic.NewPointer(&cfg)
+	var sharedCfg atomic.Pointer[config.Config]
+	sharedCfg.Store(&cfg)
 	var deviceService *device.Service
 	var err error
 	if cfg.Clients.Device.COAP.TLS.Authentication != configDevice.AuthenticationUninitialized {
 		deviceService, err = device.New(ctx, func() configDevice.Config {
-			return config.Load().Clients.Device
+			return sharedCfg.Load().Clients.Device
 		}, logger)
 		if err != nil {
 			return nil, fmt.Errorf("cannot create device service: %w", err)
 		}
 	}
-	clientApplicationServer := grpc.NewClientApplicationServer(config, deviceService, info, logger)
+	clientApplicationServer := grpc.NewClientApplicationServer(&sharedCfg, deviceService, info, logger)
 	closerFunc.AddFunc(clientApplicationServer.Close)
 	services := make([]service.APIService, 0, 2)
 	if cfg.APIs.HTTP.Enabled {

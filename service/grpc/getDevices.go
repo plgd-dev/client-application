@@ -25,6 +25,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -49,7 +50,6 @@ import (
 	"github.com/plgd-dev/kit/v2/codec/cbor"
 	pkgNet "github.com/plgd-dev/kit/v2/net"
 	kitStrings "github.com/plgd-dev/kit/v2/strings"
-	"go.uber.org/atomic"
 )
 
 const (
@@ -322,7 +322,7 @@ func getDeviceByMulticastAddress(ctx context.Context, serviceDevice *serviceDevi
 		discoveryConfiguration.MulticastAddressUDP4 = multicastAddr
 		discoveryConfiguration.MulticastAddressUDP6 = nil
 	}
-	discoveryResource := atomic.NewBool(false)
+	var discoveryResource atomic.Bool
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	getDevicesByMulticast(ctx, discoveryConfiguration, func(conn *client.Conn, resp *pool.Message) {

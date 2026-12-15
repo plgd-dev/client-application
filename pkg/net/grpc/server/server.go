@@ -23,19 +23,20 @@ import (
 	"github.com/plgd-dev/hub/v2/pkg/log"
 	"github.com/plgd-dev/hub/v2/pkg/net/grpc/server"
 	certManager "github.com/plgd-dev/hub/v2/pkg/security/certManager/server"
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger, opts ...grpc.ServerOption) (*server.Server, error) {
+func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger, tracerProvider trace.TracerProvider, opts ...grpc.ServerOption) (*server.Server, error) {
 	v := []grpc.ServerOption{
 		grpc.KeepaliveEnforcementPolicy(config.EnforcementPolicy.ToGrpc()),
 		grpc.KeepaliveParams(config.KeepAlive.ToGrpc()),
 	}
 	var tlsClose func()
 	if config.TLS.Enabled {
-		tls, err := certManager.New(config.TLS.Config, fileWatcher, logger)
+		tls, err := certManager.New(config.TLS.Config, fileWatcher, logger, tracerProvider)
 		if err != nil {
 			return nil, fmt.Errorf("cannot create cert manager %w", err)
 		}

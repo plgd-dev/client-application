@@ -18,11 +18,11 @@ package grpc
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hashicorp/go-multierror"
 	"github.com/plgd-dev/client-application/pb"
 )
 
@@ -33,24 +33,17 @@ func closeDevice(dev *device) error {
 }
 
 func closeDevices(devices map[uuid.UUID]*device) error {
-	var errors *multierror.Error
+	var errs []error
 	for key, dev := range devices {
 		err := closeDevice(dev)
 		if err != nil {
-			errors = multierror.Append(errors, fmt.Errorf("cannot close device %v connections: %w", key, err))
+			errs = append(errs, fmt.Errorf("cannot close device %v connections: %w", key, err))
 		}
 	}
-	if errors == nil {
-		return nil
+	if len(errs) == 1 {
+		return errs[0]
 	}
-	switch errors.Len() {
-	case 0:
-		return nil
-	case 1:
-		return errors.Errors[0]
-	default:
-		return errors
-	}
+	return errors.Join(errs...)
 }
 
 func (s *ClientApplicationServer) ClearCache(_ context.Context, _ *pb.ClearCacheRequest) (*pb.ClearCacheResponse, error) {
