@@ -92,7 +92,7 @@ const App: FC<Props> = (props) => {
     if (!wellKnownConfig || !theme) {
         return <AppLoader i18n={{ loading: _(t.loading) }} />
     } else {
-        security.setWellKnowConfig(wellKnownConfig)
+        security.setWellKnownConfig(wellKnownConfig)
     }
 
     // Render an error box

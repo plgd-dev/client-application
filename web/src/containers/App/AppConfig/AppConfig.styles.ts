@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
 
 import { ThemeType, get } from '@shared-ui/components/Atomic/_theme'
+import { commonStyles } from '@shared-ui/components/Atomic/_utils/commonStyles'
 
 export const item = (theme: ThemeType) => css`
     display: flex;
@@ -22,4 +23,28 @@ export const floatingPanel = (theme: ThemeType) => css`
     border-radius: 8px;
     min-width: 400px;
     max-width: 600px;
+`
+
+export const header = (theme: ThemeType) => css`
+    padding: 16px;
+    display: flex;
+    height: 56px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid ${get(theme, `FloatingPanel.Content.Headline.borderColor`)};
+`
+
+export const headline = (theme: ThemeType) => css`
+    font-family: ${commonStyles.fontSecondary};
+    font-style: normal;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 140%;
+    letter-spacing: -0.5px;
+    color: ${get(theme, `FloatingPanel.Content.Headline.color`)};
+`
+
+export const content = css`
+    padding: 16px;
 `

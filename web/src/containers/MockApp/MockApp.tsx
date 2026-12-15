@@ -7,7 +7,7 @@ import { messages as t } from '@/containers/App/App.i18n'
 
 const MockApp = () => {
     const { formatMessage: _ } = useIntl()
-    const wellKnowConfig = security.getWellKnowConfig() as WellKnownConfigType
+    const wellKnowConfig = security.getWellKnownConfig() as WellKnownConfigType
 
     return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>

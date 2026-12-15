@@ -1,15 +1,12 @@
-FROM node:18 AS build-web
+FROM node:24 AS build-web
 COPY . /web
 
 WORKDIR /web
-
-#TODO:hotfix, remove after shared-ui is updated
-RUN npx update-browserslist-db@latest
 
 RUN npm config set fetch-retries 3 && \
     npm config set fetch-retry-mintimeout 600000 &&  \
     npm config set fetch-retry-maxtimeout 1200000 && \
     npm config set fetch-timeout 1800000 && \
-    npm install --ignore-scripts && \
+    npm ci --ignore-scripts && \
     npm run :generate:theme && \
     npm run build
