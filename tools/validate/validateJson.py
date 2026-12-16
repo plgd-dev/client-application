@@ -33,20 +33,25 @@ parser.add_argument('-v', '--verbose', help="print verbose output",  action='sto
 parser.add_argument('-f', '--fields', help="print warnings if field names do not match json tags",  action='store_true')
 args = parser.parse_args()
 
-PROTO_NAME_PATTERN = re.compile("protobuf:\".*name=([^\",]+)[^\"]*\"")
-PROTO_JSON_PATTERN = re.compile("protobuf:\".*json=([^\",]+)[^\"]*\"")
+PROTO_TAG_PATTERN = re.compile("protobuf:\"([^\"]*)\"")
 JSON_PATTERN = re.compile("json:\"([^\"]+)\"")
 
 def fill_protojson_tag_from_str(proto_tags, line, file):
   """Extract json name from protobuf field annotation."""
-  match = re.search(PROTO_JSON_PATTERN, line)
-  if not match:
-    # json field inside protobuf tag exists only if the json name is different form name
-    match = re.search(PROTO_NAME_PATTERN, line)
+  match = re.search(PROTO_TAG_PATTERN, line)
   if not match:
     return line
+  values = {}
+  for part in match.group(1).split(","):
+    key, sep, value = part.partition("=")
+    if sep and value:
+      values[key] = value
+  # json field inside protobuf tag exists only if the json name is different form name
+  name = values.get("json", values.get("name"))
+  if not name:
+    return line
   line = line.replace(match.group(), "")
-  proto_tags.setdefault(file, []).append(match.group(1))
+  proto_tags.setdefault(file, []).append(name)
   return line
 
 def fill_json_tag_from_str(json_tags, line, file):
@@ -72,7 +77,7 @@ def fill_proto_and_json_tags_from_file(proto_tags, json_tags, file):
         line = fill_protojson_tag_from_str(proto_tags, line, file)
         continue
 
-      if not 'json:' in line:
+      if 'json:' not in line:
         continue
       json_tag = fill_json_tag_from_str(json_tags, line, file)
 
@@ -92,7 +97,7 @@ def get_all_proto_and_json_tags():
   """Find all protobuf and json tags in .go files from given directory."""
   proto_tags = {}
   json_tags = {}
-  exclude_dirs = set(["bundle", "dependency", "charts"])
+  exclude_dirs = {"bundle", "dependency", "charts"}
   for root, dirnames, filenames in os.walk(ROOT_DIRECTORY, topdown=True):
     dirnames[:] = [d for d in dirnames if d not in exclude_dirs]
     for filename in fnmatch.filter(filenames, "*.go"):
@@ -105,7 +110,7 @@ def validate_tag_format(tag):
   """Check that tag begins with lower-case letter and contains only supported characters."""
   valid = True
   # must be alphanumeric
-  if not re.match("^[a-z][a-zA-Z0-9_]*$", tag):
+  if not re.match(r"^[a-z]\w*$", tag, re.ASCII):
     valid = False
 
   if args.verbose:
@@ -117,7 +122,7 @@ def validate_tag_format(tag):
 
 def find_and_validate_json_fields():
   """Find all protobuf and json tags in Go files from given directory and validate them."""
-  proto_tags, json_tags = get_all_proto_and_json_tags()
+  _, json_tags = get_all_proto_and_json_tags()
 
   valid = True
   for tags in json_tags.values():

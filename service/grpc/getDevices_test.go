@@ -20,7 +20,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -142,10 +141,10 @@ func TestClientApplicationServerGetDevices(t *testing.T) {
 			got := server.Devices
 			require.NotEmpty(t, got)
 			require.Len(t, got[0].GetEndpoints(), 4)
-			require.True(t, strings.Contains(got[0].GetEndpoints()[0], "coap://"))
-			require.True(t, strings.Contains(got[0].GetEndpoints()[1], "coap+tcp://"))
-			require.True(t, strings.Contains(got[0].GetEndpoints()[2], "coaps://"))
-			require.True(t, strings.Contains(got[0].GetEndpoints()[3], "coaps+tcp://"))
+			require.Contains(t, got[0].GetEndpoints()[0], "coap://")
+			require.Contains(t, got[0].GetEndpoints()[1], "coap+tcp://")
+			require.Contains(t, got[0].GetEndpoints()[2], "coaps://")
+			require.Contains(t, got[0].GetEndpoints()[3], "coaps+tcp://")
 			assert.Equal(t, tt.want, got)
 		})
 	}

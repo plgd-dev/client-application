@@ -114,6 +114,20 @@ func copyFile(target string, perm fs.FileMode, tr io.Reader) error {
 	return f.Close()
 }
 
+// extractionTarget returns the path where the archive entry is extracted. It rejects entries that would be
+// written outside of root ("zip slip"); an empty name is the archived file itself, which is extracted to root.
+func extractionTarget(root, entryName string) (string, error) {
+	name := filepath.FromSlash(entryName)
+	if name != "" && !filepath.IsLocal(name) {
+		return "", fmt.Errorf("%s: target is outside of the destination directory", entryName)
+	}
+	target := filepath.Clean(filepath.Join(root, name))
+	if target != root && !strings.HasPrefix(target, root+string(filepath.Separator)) {
+		return "", fmt.Errorf("%s: target is outside of the destination directory", entryName)
+	}
+	return target, nil
+}
+
 // Untar takes a destination path and a reader; a tar reader loops over the tarfile
 // creating the file structure at 'dst' along the way, and writing any files
 func Untar(dst string, r io.Reader) error {
@@ -124,6 +138,10 @@ func Untar(dst string, r io.Reader) error {
 	defer func() {
 		_ = gzr.Close()
 	}()
+	root, err := filepath.Abs(dst)
+	if err != nil {
+		return err
+	}
 	tr := tar.NewReader(gzr)
 	for {
 		header, err := tr.Next()
@@ -138,14 +156,7 @@ func Untar(dst string, r io.Reader) error {
 		case header == nil:
 			continue
 		}
-		// Good: Check that path does not contain ".." before using it
-		// If this check is ignored then there's a possibility of
-		// arbitrary file write during zip extraction — "zip slip".
-		// https://deepsource.io/gh/friendsofshopware/shopware-cli/issue/GSC-G305/occurrences
-		if strings.Contains(header.Name, "..") {
-			return fmt.Errorf("%s: target contains '..': security issue G305", header.Name)
-		}
-		target, err := filepath.Abs(filepath.Join(dst, header.Name)) //nolint:gosec
+		target, err := extractionTarget(root, header.Name)
 		if err != nil {
 			return err
 		}

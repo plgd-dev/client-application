@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import testId from '../../../../packages/shared-ui/src/app/clientApp/testId'
 
 test('onboard device', async ({ page }) => {
-    const { WELL_KNOWN_CONFIG, REACT_APP_TEST_LOGIN_USERNAME, REACT_APP_TEST_LOGIN_PASSWORD } = process.env
+    const { REACT_APP_TEST_LOGIN_USERNAME, REACT_APP_TEST_LOGIN_PASSWORD } = process.env
     const { onboardButton, offboardButton, firstTimeModalButton, onboardTitleStatus } = testId.devices.detail
 
     // login to try.plgd.dev

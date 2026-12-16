@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl'
 import { useDispatch, useSelector } from 'react-redux'
 
 import IconSettings from '@shared-ui/components/Atomic/Icon/components/IconSettings'
-import { convertSize } from '@shared-ui/components/Atomic'
+import { convertSize } from '@shared-ui/components/Atomic/Icon'
 import FloatingPanel from '@shared-ui/components/Atomic/FloatingPanel/FloatingPanel'
 import FormGroup from '@shared-ui/components/Atomic/FormGroup'
 import FormLabel from '@shared-ui/components/Atomic/FormLabel'
@@ -13,6 +13,7 @@ import Notification from '@shared-ui/components/Atomic/Notification/Toast'
 import { messages as t } from '../App.i18n'
 import { CombinedStoreType } from '@/store/store'
 import { setTheme } from '@/containers/App/slice'
+import * as styles from './AppConfig.styles'
 
 const AppConfig: FC<any> = () => {
     const { formatMessage: _ } = useIntl()
@@ -36,8 +37,11 @@ const AppConfig: FC<any> = () => {
     }
 
     return (
-        <FloatingPanel reference={<IconSettings {...convertSize(20)} />} title={_(t.config)}>
-            <div style={{ padding: '16px 0' }}>
+        <FloatingPanel reference={<IconSettings {...convertSize(20)} />}>
+            <div css={styles.header}>
+                <div css={styles.headline}>{_(t.config)}</div>
+            </div>
+            <div css={styles.content}>
                 <FormGroup id='form-group-1' marginBottom={false}>
                     <FormLabel text={_(t.theme)} />
                     <FormSelect defaultValue={defTheme} onChange={onChange} options={options} />

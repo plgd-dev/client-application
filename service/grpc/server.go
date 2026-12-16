@@ -19,6 +19,7 @@ package grpc
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 
 	"github.com/google/uuid"
 	"github.com/jellydator/ttlcache/v3"
@@ -28,7 +29,6 @@ import (
 	serviceDevice "github.com/plgd-dev/client-application/service/device"
 	coapSync "github.com/plgd-dev/go-coap/v3/pkg/sync"
 	"github.com/plgd-dev/hub/v2/pkg/log"
-	"go.uber.org/atomic"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

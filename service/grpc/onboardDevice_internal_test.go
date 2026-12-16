@@ -21,7 +21,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
-	"strings"
 	"testing"
 	"time"
 
@@ -54,7 +53,7 @@ func TestOnboardInsecureDevice(t *testing.T) {
 		HubId:                     "hubId",
 	})
 	require.Error(t, err)
-	require.True(t, strings.Contains(err.Error(), "could not set cloud resource of device"))
+	require.Contains(t, err.Error(), "could not set cloud resource of device")
 }
 
 func TestOnboardInsecureDeviceWithCA(t *testing.T) {
@@ -88,5 +87,5 @@ func TestOnboardInsecureDeviceWithCA(t *testing.T) {
 		CertificateAuthorities:    string(caPEM),
 	})
 	require.Error(t, err)
-	require.True(t, strings.Contains(err.Error(), "cannot add CA to credential resource"))
+	require.Contains(t, err.Error(), "cannot add CA to credential resource")
 }

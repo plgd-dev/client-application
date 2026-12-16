@@ -31,7 +31,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-func doInitializePSK(t *testing.T, subjectID string, key string, expCode int) {
+func doInitializePSK(t *testing.T, subjectID, key string, expCode int) {
 	request := httpgwTest.NewRequest(http.MethodPost, serviceHttp.Initialize, encodeToBody(t, &pb.InitializeRequest{
 		PreSharedKey: &pb.InitializePreSharedKey{
 			SubjectId: subjectID,
@@ -43,7 +43,7 @@ func doInitializePSK(t *testing.T, subjectID string, key string, expCode int) {
 	_ = resp.Body.Close()
 }
 
-func initializePSK(t *testing.T, subjectID string, key string) {
+func initializePSK(t *testing.T, subjectID, key string) {
 	request := httpgwTest.NewRequest(http.MethodGet, serviceHttp.WellKnownConfiguration, nil).Host(test.CLIENT_APPLICATION_HTTP_HOST).Build()
 	resp := httpgwTest.HTTPDo(t, request)
 	defer func(r *http.Response) {
@@ -56,7 +56,7 @@ func initializePSK(t *testing.T, subjectID string, key string) {
 	err = protojson.Unmarshal(configRespBody, &configResp)
 	require.NoError(t, err)
 	require.False(t, configResp.GetIsInitialized())
-	require.Equal(t, "", configResp.GetOwner())
+	require.Empty(t, configResp.GetOwner())
 	require.Equal(t, pb.GetConfigurationResponse_UNINITIALIZED, configResp.GetDeviceAuthenticationMode())
 
 	doInitializePSK(t, subjectID, key, http.StatusOK)

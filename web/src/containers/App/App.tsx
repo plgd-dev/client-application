@@ -35,21 +35,18 @@ const App: FC<Props> = (props) => {
     const discoveryTimeout: number = useSelector(getDevicesDiscoveryTimeout)
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [wellKnownConfig, setWellKnownConfig, reFetchConfig, wellKnownConfigError] = useWellKnownConfiguration(
-        httpGatewayAddress,
-        {
-            onSuccess: (wellKnownCfg) => {
-                dispatch(storeWellKnownConfig(wellKnownCfg))
+    const [wellKnownConfig, , reFetchConfig, wellKnownConfigError] = useWellKnownConfiguration(httpGatewayAddress, {
+        onSuccess: (wellKnownCfg) => {
+            dispatch(storeWellKnownConfig(wellKnownCfg))
 
-                if (
-                    wellKnownCfg.ui.defaultDiscoveryTimeout &&
-                    parseInt(wellKnownCfg.ui.defaultDiscoveryTimeout, 10) !== discoveryTimeout
-                ) {
-                    dispatch(setDiscoveryTimeout(parseInt(wellKnownCfg.ui.defaultDiscoveryTimeout, 10)))
-                }
-            },
-        }
-    )
+            if (
+                wellKnownCfg.ui.defaultDiscoveryTimeout &&
+                parseInt(wellKnownCfg.ui.defaultDiscoveryTimeout, 10) !== discoveryTimeout
+            ) {
+                dispatch(setDiscoveryTimeout(parseInt(wellKnownCfg.ui.defaultDiscoveryTimeout, 10)))
+            }
+        },
+    })
 
     const [theme, themeError, getThemeData] = useAppTheme({
         getTheme,
@@ -92,7 +89,7 @@ const App: FC<Props> = (props) => {
     if (!wellKnownConfig || !theme) {
         return <AppLoader i18n={{ loading: _(t.loading) }} />
     } else {
-        security.setWellKnowConfig(wellKnownConfig)
+        security.setWellKnownConfig(wellKnownConfig)
     }
 
     // Render an error box

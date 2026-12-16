@@ -72,7 +72,7 @@ func initializeRemoteProvisioning(ctx context.Context, t *testing.T) {
 	err = protojson.Unmarshal(configRespBody, &configResp)
 	require.NoError(t, err)
 	require.False(t, configResp.GetIsInitialized())
-	require.Equal(t, "", configResp.GetOwner())
+	require.Empty(t, configResp.GetOwner())
 	require.Equal(t, pb.GetConfigurationResponse_UNINITIALIZED, configResp.GetDeviceAuthenticationMode())
 	require.Equal(t, pb.RemoteProvisioning_MODE_NONE, configResp.GetRemoteProvisioning().GetMode())
 
@@ -207,7 +207,7 @@ func TestClientApplicationServerUpdateIdentityCertificate(t *testing.T) {
 	err = protojson.Unmarshal(configRespBody, &configResp)
 	require.NoError(t, err)
 	require.False(t, configResp.GetIsInitialized())
-	require.Equal(t, "", configResp.GetOwner())
+	require.Empty(t, configResp.GetOwner())
 	require.Equal(t, pb.GetConfigurationResponse_X509, configResp.GetDeviceAuthenticationMode())
 	require.Equal(t, pb.RemoteProvisioning_USER_AGENT, configResp.GetRemoteProvisioning().GetMode())
 

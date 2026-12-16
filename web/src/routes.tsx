@@ -2,7 +2,7 @@ import { Routes as RoutesGroup, Route, matchPath } from 'react-router-dom'
 import { useIntl } from 'react-intl'
 
 import NotFoundPage from '@shared-ui/components/Templates/NotFoundPage'
-import { IconDevices } from '@shared-ui/components/Atomic'
+import IconDevices from '@shared-ui/components/Atomic/Icon/components/IconDevices'
 import DevicesDetailsPage from '@shared-ui/app/clientApp/Devices/Detail/DevicesDetailsPage'
 import MockApp from '@shared-ui/app/clientApp/MockApp'
 

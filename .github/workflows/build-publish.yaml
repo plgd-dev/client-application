@@ -28,8 +28,8 @@ jobs:
           submodules: recursive
       - name: build-web
         run: |
-          mkdir -p `pwd`/.tmp
-          make build-web UI_FILE=`pwd`/.tmp/ui.tar.gz
+          mkdir -p "$(pwd)/.tmp"
+          make build-web UI_FILE="$(pwd)/.tmp/ui.tar.gz"
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
         id: buildx
@@ -68,4 +68,4 @@ jobs:
         if: ${{ always() }}
         run: |
           shopt -s dotglob
-          sudo rm -r *
+          sudo rm -r ./*

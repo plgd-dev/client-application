@@ -88,7 +88,7 @@ body {
   height: 80px;
   background: #fff;
   z-index: 99991;
-  transition: all 0.25s;
+  transition: opacity 0.25s, transform 0.25s;
   display: flex;
   justify-content: flex-end;
 }

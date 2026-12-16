@@ -17,12 +17,14 @@
 package listener
 
 import (
+	"context"
 	"fmt"
 	"net"
 
 	"github.com/plgd-dev/hub/v2/pkg/fsnotify"
 	"github.com/plgd-dev/hub/v2/pkg/log"
 	"github.com/plgd-dev/hub/v2/pkg/net/listener"
+	"go.opentelemetry.io/otel/trace"
 )
 
 type Listener interface {
@@ -40,15 +42,15 @@ type Server struct {
 
 // New instantiates a listening server.
 // When passing addr with an unspecified port or ":", use Addr().
-func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger) (Listener, error) {
+func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger, tracerProvider trace.TracerProvider) (Listener, error) {
 	if config.TLS.Enabled {
 		return listener.New(listener.Config{
 			Addr: config.Addr,
 			TLS:  config.TLS.Config,
-		}, fileWatcher, logger)
+		}, fileWatcher, logger, tracerProvider)
 	}
 
-	lis, err := net.Listen("tcp", config.Addr)
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", config.Addr)
 	if err != nil {
 		return nil, fmt.Errorf("listening failed: %w", err)
 	}

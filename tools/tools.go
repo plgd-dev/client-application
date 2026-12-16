@@ -20,10 +20,14 @@
 package tools
 
 import (
+	// protoc-go-inject-tag adds struct tags to the generated protobuf code
 	_ "github.com/favadi/protoc-go-inject-tag"
-	_ "github.com/goreleaser/goreleaser/v2"
+	// protoc-gen-grpc-gateway generates the HTTP gateway for the gRPC API
 	_ "github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway"
+	// protoc-gen-openapiv2 generates the OpenAPI specification of the API
 	_ "github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2"
+	// protoc-gen-go-grpc generates the gRPC service code
 	_ "google.golang.org/grpc/cmd/protoc-gen-go-grpc"
+	// protoc-gen-go generates the protobuf message code
 	_ "google.golang.org/protobuf/cmd/protoc-gen-go"
 )

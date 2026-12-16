@@ -124,7 +124,7 @@ func (c *OwnershipTransferConfig) Validate() error {
 		return fmt.Errorf("methods('%v') - is empty", c.Methods)
 	}
 	for idx, method := range c.Methods {
-		if ok := validOwnershipTransfers[method]; !ok {
+		if !validOwnershipTransfers[method] {
 			return fmt.Errorf("methods[%v]('%v') - supports only '%v,%v'", idx, method, OwnershipTransferJustWorks, OwnershipTransferManufacturerCertificate)
 		}
 		if method == OwnershipTransferManufacturerCertificate {

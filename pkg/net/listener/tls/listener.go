@@ -18,6 +18,7 @@ package tls
 
 import (
 	"bufio"
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net"
@@ -26,6 +27,7 @@ import (
 	"github.com/plgd-dev/hub/v2/pkg/fsnotify"
 	"github.com/plgd-dev/hub/v2/pkg/log"
 	"github.com/plgd-dev/hub/v2/pkg/security/certManager/server"
+	"go.opentelemetry.io/otel/trace"
 )
 
 type ConnectionType uint8
@@ -132,13 +134,13 @@ type Server struct {
 
 // New instantiates a listening server.
 // When passing addr with an unspecified port or ":", use Addr().
-func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger) (*Server, error) {
-	certManager, err := server.New(config.TLS, fileWatcher, logger)
+func New(config Config, fileWatcher *fsnotify.Watcher, logger log.Logger, tracerProvider trace.TracerProvider) (*Server, error) {
+	certManager, err := server.New(config.TLS, fileWatcher, logger, tracerProvider)
 	if err != nil {
 		return nil, fmt.Errorf("cannot create cert manager %w", err)
 	}
 
-	lis, err := net.Listen("tcp", config.Addr)
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", config.Addr)
 	if err != nil {
 		certManager.Close()
 		return nil, fmt.Errorf("listening failed: %w", err)

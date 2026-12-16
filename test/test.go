@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -46,7 +47,6 @@ import (
 	"github.com/plgd-dev/kit/v2/codec/cbor"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/trace/noop"
-	"go.uber.org/atomic"
 	"google.golang.org/grpc"
 )
 
@@ -337,7 +337,7 @@ func NewClientApplicationServer(ctx context.Context, opts ...ClientApplicationSe
 	}()
 	cfg.RemoteProvisioning = remoteProvisioningCfg
 	cfg.Clients.Device = deviceCfg
-	clientApplicationServer := serviceGrpc.NewClientApplicationServer(atomic.NewPointer(&cfg), d, NewServiceInformation().GetBuildInfo(), logger)
+	clientApplicationServer := serviceGrpc.NewClientApplicationServer(newConfigPointer(cfg), d, NewServiceInformation().GetBuildInfo(), logger)
 	return clientApplicationServer, func() {
 		_ = d.Close()
 		clientApplicationServer.Close()
@@ -348,7 +348,7 @@ func NewClientApplicationServer(ctx context.Context, opts ...ClientApplicationSe
 type ClientApplicationGetDevicesServer struct {
 	grpc.ServerStream
 	Devices []*grpcgwPb.Device
-	Ctx     context.Context
+	Ctx     context.Context // NOSONAR: returned by Context() of the grpc.ServerStream interface
 }
 
 func NewClientApplicationGetDevicesServer(ctx context.Context) *ClientApplicationGetDevicesServer {
@@ -409,4 +409,10 @@ func GetDeviceResourceLinks() schema.ResourceLinks {
 	resources = append(resources, deviceTest.TestDevsimPrivateResources...)
 	resources = append(resources, deviceTest.TestDevsimSecResources...)
 	return resources
+}
+
+func newConfigPointer(cfg config.Config) *atomic.Pointer[config.Config] {
+	var p atomic.Pointer[config.Config]
+	p.Store(&cfg)
+	return &p
 }

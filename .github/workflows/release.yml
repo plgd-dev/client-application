@@ -36,7 +36,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version: "1.27"
     
       - name: Print Go version
         run: go version
@@ -45,9 +45,8 @@ jobs:
         run: go tool dist list
 
       - name: Install syft
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-          syft version
+        id: syft
+        uses: anchore/sbom-action/download-syft@v0
 
       - name: Set ui_file
         id: vars
@@ -81,11 +80,11 @@ jobs:
       - name: Install npm
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 24
       - name: Get npm dependencies
         run: |
           cd web
-          npm install
+          npm ci --ignore-scripts
 
       - name: Generate SBOM
         uses: anchore/sbom-action@v0

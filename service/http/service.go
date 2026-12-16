@@ -125,21 +125,22 @@ func getTLSConn(r *http.Request) (*tls.Conn, bool) {
 	return c, ok
 }
 
-func newListener(config configHttp.Config, fileWatcher *fsnotify.Watcher, logger pkgLog.Logger) (listener.Listener, error) {
-	if config.Config.TLS.Enabled {
+func newListener(config configHttp.Config, fileWatcher *fsnotify.Watcher, logger pkgLog.Logger, tracerProvider trace.TracerProvider) (listener.Listener, error) {
+	if config.TLS.Enabled {
 		return tls.New(tls.Config{
-			Addr: config.Config.Addr,
-			TLS:  config.Config.TLS.Config,
-		}, fileWatcher, logger)
+			Addr: config.Addr,
+			TLS:  config.TLS.Config,
+		}, fileWatcher, logger, tracerProvider)
 	}
-	return listener.New(config.Config, fileWatcher, logger)
+	return listener.New(config.Config, fileWatcher, logger, tracerProvider)
 }
 
 func wrapHandler(handler http.Handler, serviceName string, tracerProvider trace.TracerProvider) http.Handler {
 	h := kitNetHttp.OpenTelemetryNewHandler(handler, serviceName, tracerProvider)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if c, ok := getTLSConn(r); ok && c.ConnectionType == tls.ConnectionTypeHTTP {
-			http.Redirect(w, r, "https://"+r.Host+r.RequestURI, http.StatusMovedPermanently)
+			// the same host and path over HTTPS
+			http.Redirect(w, r, "https://"+r.Host+r.RequestURI, http.StatusMovedPermanently) //nolint:gosec
 			if f, ok := w.(http.Flusher); ok {
 				f.Flush()
 			}
@@ -199,7 +200,7 @@ func newErrorLogger(logger pkgLog.Logger) *log.Logger {
 
 // New creates new HTTP service
 func New(ctx context.Context, serviceName string, config configHttp.Config, clientApplicationServer *grpc.ClientApplicationServer, fileWatcher *fsnotify.Watcher, logger pkgLog.Logger, tracerProvider trace.TracerProvider) (*Service, error) {
-	lis, err := newListener(config, fileWatcher, logger)
+	lis, err := newListener(config, fileWatcher, logger, tracerProvider)
 	if err != nil {
 		return nil, fmt.Errorf("cannot create grpc server: %w", err)
 	}

@@ -7,7 +7,7 @@
 set -e
 
 usage() {
-	local readonly EXIT_STATUS=$1
+	local -r exit_status=$1
 
 cat << HELP_USAGE
 Usage: $(basename $0)
@@ -20,7 +20,7 @@ Options:
     -a / --all      upgrade all dependecies (both direct and indirect)
 HELP_USAGE
 
-	exit ${EXIT_STATUS}
+	exit "${exit_status}"
 }
 
 UPGRADE_ALL_DEPENDENCIES=0
@@ -63,7 +63,7 @@ readonly CLOUD_PATH=$(realpath "${SCRIPT_PATH}/../..")
 
 cd "${CLOUD_PATH}"
 
-if [ ${UPGRADE_ALL_DEPENDENCIES} -eq 1 ]; then
+if [[ ${UPGRADE_ALL_DEPENDENCIES} -eq 1 ]]; then
 	go get -u ./...
 else
 	readonly DEPENDENCIES=($(go list -f '{{if not (or .Main .Indirect)}}{{.Path}}{{end}}' -m all))

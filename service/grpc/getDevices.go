@@ -25,6 +25,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -49,7 +50,6 @@ import (
 	"github.com/plgd-dev/kit/v2/codec/cbor"
 	pkgNet "github.com/plgd-dev/kit/v2/net"
 	kitStrings "github.com/plgd-dev/kit/v2/strings"
-	"go.uber.org/atomic"
 )
 
 const (
@@ -57,73 +57,50 @@ const (
 	MulticastPort  = 5683
 )
 
-func filterEndpoints(endpoints schema.Endpoints, ipv4TCPEndpoint schema.Endpoint, ipv4UDPEndpoint schema.Endpoint, ipv6TCPEndpoint schema.Endpoint, ipv6UDPEndpoint schema.Endpoint, ipv4secureTCPEndpoint schema.Endpoint, ipv4secureUDPEndpoint schema.Endpoint, ipv6secureTCPEndpoint schema.Endpoint, ipv6secureUDPEndpoint schema.Endpoint) (schema.Endpoint, schema.Endpoint, schema.Endpoint, schema.Endpoint, schema.Endpoint, schema.Endpoint, schema.Endpoint, schema.Endpoint) {
+// endpointSlot returns the position of the endpoint in the ordered list of
+// endpoints kept for a device (UDP, TCP, secure UDP, secure TCP; IPv4 before IPv6).
+func endpointSlot(addr pkgNet.Addr) (int, bool) {
+	var slot int
+	switch addr.GetScheme() {
+	case string(schema.UDPScheme):
+		slot = 0
+	case string(schema.TCPScheme):
+		slot = 2
+	case string(schema.UDPSecureScheme):
+		slot = 4
+	case string(schema.TCPSecureScheme):
+		slot = 6
+	default:
+		return 0, false
+	}
+	if strings.ContainsAny(addr.GetHostname(), ":") {
+		slot++
+	}
+	return slot, true
+}
+
+func filterEndpoints(endpoints schema.Endpoints, filtered *[8]*schema.Endpoint) {
 	for i := range endpoints {
-		endpoint := endpoints[i]
-		addr, err := endpoint.GetAddr()
+		addr, err := endpoints[i].GetAddr()
 		if err != nil {
 			continue
 		}
-		switch addr.GetScheme() {
-		case string(schema.TCPScheme):
-			if strings.ContainsAny(addr.GetHostname(), ":") {
-				ipv6TCPEndpoint = endpoint
-			} else {
-				ipv4TCPEndpoint = endpoint
-			}
-		case string(schema.UDPScheme):
-			if strings.ContainsAny(addr.GetHostname(), ":") {
-				ipv6UDPEndpoint = endpoint
-			} else {
-				ipv4UDPEndpoint = endpoint
-			}
-		case string(schema.TCPSecureScheme):
-			if strings.ContainsAny(addr.GetHostname(), ":") {
-				ipv6secureTCPEndpoint = endpoint
-			} else {
-				ipv4secureTCPEndpoint = endpoint
-			}
-		case string(schema.UDPSecureScheme):
-			if strings.ContainsAny(addr.GetHostname(), ":") {
-				ipv6secureUDPEndpoint = endpoint
-			} else {
-				ipv4secureUDPEndpoint = endpoint
-			}
+		if slot, ok := endpointSlot(addr); ok {
+			filtered[slot] = &endpoints[i]
 		}
 	}
-
-	return ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint
 }
 
 func (d *device) updateEndpointsLocked(endpoints schema.Endpoints) {
-	var ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint schema.Endpoint
-	ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint = filterEndpoints(d.private.Endpoints, ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint)
-	ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint = filterEndpoints(endpoints, ipv4TCPEndpoint, ipv4UDPEndpoint, ipv6TCPEndpoint, ipv6UDPEndpoint, ipv4secureTCPEndpoint, ipv4secureUDPEndpoint, ipv6secureTCPEndpoint, ipv6secureUDPEndpoint)
+	var filtered [8]*schema.Endpoint
+	filterEndpoints(d.private.Endpoints, &filtered)
+	filterEndpoints(endpoints, &filtered)
 
-	newEndpoints := make(schema.Endpoints, 0, 8)
-	if _, err := ipv4UDPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv4UDPEndpoint)
-	}
-	if _, err := ipv6UDPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv6UDPEndpoint)
-	}
-	if _, err := ipv4TCPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv4TCPEndpoint)
-	}
-	if _, err := ipv6TCPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv6TCPEndpoint)
-	}
-	if _, err := ipv4secureUDPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv4secureUDPEndpoint)
-	}
-	if _, err := ipv6secureUDPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv6secureUDPEndpoint)
-	}
-	if _, err := ipv4secureTCPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv4secureTCPEndpoint)
-	}
-	if _, err := ipv6secureTCPEndpoint.GetAddr(); err == nil {
-		newEndpoints = append(newEndpoints, ipv6secureTCPEndpoint)
+	newEndpoints := make(schema.Endpoints, 0, len(filtered))
+	for _, endpoint := range filtered {
+		if endpoint != nil {
+			newEndpoints = append(newEndpoints, *endpoint)
+		}
 	}
 	d.private.Endpoints = newEndpoints
 }
@@ -322,7 +299,7 @@ func getDeviceByMulticastAddress(ctx context.Context, serviceDevice *serviceDevi
 		discoveryConfiguration.MulticastAddressUDP4 = multicastAddr
 		discoveryConfiguration.MulticastAddressUDP6 = nil
 	}
-	discoveryResource := atomic.NewBool(false)
+	var discoveryResource atomic.Bool
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	getDevicesByMulticast(ctx, discoveryConfiguration, func(conn *client.Conn, resp *pool.Message) {

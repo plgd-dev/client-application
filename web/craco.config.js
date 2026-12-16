@@ -1,6 +1,5 @@
-const path = require('path')
+const path = require('node:path')
 const webpack = require('webpack');
-/* eslint-disable */
 const { CracoAliasPlugin } = require('react-app-alias-ex')
 
 module.exports = {

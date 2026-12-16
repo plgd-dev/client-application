@@ -7,7 +7,7 @@
 set -e
 
 usage() {
-    local readonly EXIT_STATUS=$1
+    local -r exit_status=$1
 
 cat << HELP_USAGE
 Usage: $(basename $0) [-b|--branch BRANCH_NAME]
@@ -22,7 +22,7 @@ Options:
     -v / --verbose      enable verbose logs
 HELP_USAGE
 
-    exit ${EXIT_STATUS}
+    exit "${exit_status}"
 }
 
 BASE_BRANCH=master
