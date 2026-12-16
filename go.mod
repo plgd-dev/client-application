@@ -17,7 +17,7 @@ require (
 	github.com/pion/dtls/v3 v3.1.16
 	github.com/plgd-dev/device/v2 v2.6.1-0.20261215211844-ecef35a56f95
 	github.com/plgd-dev/go-coap/v3 v3.9.3-0.20261213180848-7926c284a92d
-	github.com/plgd-dev/hub/v2 v2.25.3-0.20261215122346-4dca80b78eac
+	github.com/plgd-dev/hub/v2 v2.25.3-0.20261216061919-c3e96170c199
 	github.com/plgd-dev/kit/v2 v2.0.0-20211006190727-057b33161b90
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.48.0
