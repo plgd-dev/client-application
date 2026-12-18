@@ -15,9 +15,9 @@ require (
 	github.com/jessevdk/go-flags v1.6.1
 	github.com/lestrrat-go/jwx/v2 v2.1.7
 	github.com/pion/dtls/v4 v4.0.3
-	github.com/plgd-dev/device/v2 v2.6.2-0.20261218122141-d53f5088c283
+	github.com/plgd-dev/device/v2 v2.6.2-0.20261218142714-13a12c2fb922
 	github.com/plgd-dev/go-coap/v3 v3.9.3-0.20261218111421-66ac4b058392
-	github.com/plgd-dev/hub/v2 v2.25.4-0.20261218124107-0fd7102f21d4
+	github.com/plgd-dev/hub/v2 v2.25.4-0.20261218142847-c4a08d84b22c
 	github.com/plgd-dev/kit/v2 v2.0.0-20211006190727-057b33161b90
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.48.0
