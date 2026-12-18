@@ -14,10 +14,10 @@ require (
 	github.com/jellydator/ttlcache/v3 v3.4.1
 	github.com/jessevdk/go-flags v1.6.1
 	github.com/lestrrat-go/jwx/v2 v2.1.7
-	github.com/pion/dtls/v3 v3.1.16
-	github.com/plgd-dev/device/v2 v2.6.1-0.20261215211844-ecef35a56f95
-	github.com/plgd-dev/go-coap/v3 v3.9.3-0.20261213180848-7926c284a92d
-	github.com/plgd-dev/hub/v2 v2.25.3-0.20261216061919-c3e96170c199
+	github.com/pion/dtls/v4 v4.0.3
+	github.com/plgd-dev/device/v2 v2.6.2-0.20261218122141-d53f5088c283
+	github.com/plgd-dev/go-coap/v3 v3.9.3-0.20261218111421-66ac4b058392
+	github.com/plgd-dev/hub/v2 v2.25.4-0.20261218124107-0fd7102f21d4
 	github.com/plgd-dev/kit/v2 v2.0.0-20211006190727-057b33161b90
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.48.0
@@ -70,6 +70,7 @@ require (
 	github.com/nats-io/nkeys v0.5.1 // indirect
 	github.com/nats-io/nuid v1.0.1 // indirect
 	github.com/panjf2000/ants/v2 v2.12.1 // indirect
+	github.com/pion/dtls/v3 v3.1.16 // indirect
 	github.com/pion/logging v0.2.4 // indirect
 	github.com/pion/transport/v5 v5.1.7 // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect
