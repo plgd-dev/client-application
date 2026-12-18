@@ -174,7 +174,7 @@ func signCSR(ctx context.Context, t *testing.T, csr []byte) []byte {
 		_ = conn.Close()
 	}()
 	caClient := hubCAPb.NewCertificateAuthorityClient(conn)
-	signResp, err := caClient.SignCertificate(ctx, &hubCAPb.SignCertificateRequest{
+	signResp, err := caClient.SignIdentityCertificate(ctx, &hubCAPb.SignCertificateRequest{
 		CertificateSigningRequest: csr,
 	})
 	require.NoError(t, err)

@@ -22,10 +22,12 @@ import (
 	"crypto/x509"
 
 	"github.com/google/uuid"
-	"github.com/pion/dtls/v3"
+	piondtls "github.com/pion/dtls/v4"
+	cryptosuite "github.com/pion/dtls/v4/pkg/crypto/ciphersuite"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
 	"github.com/plgd-dev/device/v2/client/core"
 	"github.com/plgd-dev/device/v2/pkg/net/coap"
+	coapDtls "github.com/plgd-dev/go-coap/v3/dtls"
 	"github.com/plgd-dev/go-coap/v3/tcp"
 	"github.com/plgd-dev/go-coap/v3/udp"
 	"google.golang.org/grpc/codes"
@@ -57,7 +59,7 @@ func toKeyBin(key string) []byte {
 	return keyBin[:16]
 }
 
-func (s *authenticationPreSharedKey) DialDTLS(ctx context.Context, addr string, _ *dtls.Config, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
+func (s *authenticationPreSharedKey) DialDTLS(ctx context.Context, addr string, _ coapDtls.DTLSv4ClientOptions, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
 	subjectUUID, key := s.GetPreSharedKey()
 	if subjectUUID == uuid.Nil {
 		return nil, status.Errorf(codes.Unauthenticated, "subjectId is empty")
@@ -66,15 +68,14 @@ func (s *authenticationPreSharedKey) DialDTLS(ctx context.Context, addr string, 
 		return nil, status.Errorf(codes.Unauthenticated, "key is empty")
 	}
 	idBin, _ := subjectUUID.MarshalBinary()
-	dtlsCfg := &dtls.Config{
-		PSKIdentityHint: idBin,
-		PSK: func([]byte) ([]byte, error) {
+	dtlsCfg := coapDtls.NewDTLSv4ClientOptions(
+		piondtls.WithPSK(func() ([]piondtls.PSK, error) {
 			// iotivity-lite supports only 16-byte PSK
-			return toKeyBin(key), nil
-		},
-		CipherSuites: []dtls.CipherSuiteID{dtls.TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA256},
-	}
-	return coap.DialUDPSecure(ctx, addr, dtlsCfg, opts...)
+			return []piondtls.PSK{{Identity: idBin, Key: toKeyBin(key)}}, nil
+		}, nil),
+		piondtls.WithCipherSuites(cryptosuite.TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA256),
+	).WithoutHostnameVerification()
+	return coap.DialUDPSecureV4(ctx, addr, dtlsCfg, opts...)
 }
 
 func (s *authenticationPreSharedKey) DialTLS(_ context.Context, _ string, _ *tls.Config, _ ...tcp.Option) (*coap.ClientCloseHandler, error) {

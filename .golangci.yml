@@ -120,10 +120,6 @@ linters:
     generated: lax
     rules:
       - linters:
-          - staticcheck
-        # moving to the options-based pion/dtls API is a separate change
-        text: 'SA1019: github\.com/pion/dtls/v3\.Config is deprecated'
-      - linters:
           - goconst
         path: _test\.go
       - linters:

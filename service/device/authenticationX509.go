@@ -29,10 +29,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pion/dtls/v3"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
 	"github.com/plgd-dev/device/v2/client/core"
 	"github.com/plgd-dev/device/v2/pkg/net/coap"
+	coapDtls "github.com/plgd-dev/go-coap/v3/dtls"
 	"github.com/plgd-dev/go-coap/v3/tcp"
 	"github.com/plgd-dev/go-coap/v3/udp"
 	"github.com/plgd-dev/kit/v2/security/generateCertificate"
@@ -90,14 +90,13 @@ func (s *authenticationX509) getClientCerts() (*tls.Certificate, *x509.CertPool,
 	return crt, clientCAs, nil
 }
 
-func (s *authenticationX509) DialDTLS(ctx context.Context, addr string, dtlsCfg *dtls.Config, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
-	crt, clientCAs, err := s.getClientCerts()
-	if err != nil {
+// DialDTLS dials the device with dtlsCfg, which already holds the identity certificate
+// (core.TLSConfig.GetCertificate is GetIdentityCertificate) and the verification of the device.
+func (s *authenticationX509) DialDTLS(ctx context.Context, addr string, dtlsCfg coapDtls.DTLSv4ClientOptions, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
+	if _, err := s.getTLSCertificate(); err != nil {
 		return nil, err
 	}
-	dtlsCfg.Certificates = []tls.Certificate{*crt}
-	dtlsCfg.ClientCAs = clientCAs
-	return coap.DialUDPSecure(ctx, addr, dtlsCfg, opts...)
+	return coap.DialUDPSecureV4(ctx, addr, dtlsCfg, opts...)
 }
 
 func (s *authenticationX509) DialTLS(ctx context.Context, addr string, tlsCfg *tls.Config, opts ...tcp.Option) (*coap.ClientCloseHandler, error) {

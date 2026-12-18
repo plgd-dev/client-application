@@ -26,7 +26,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pion/dtls/v3"
 	"github.com/plgd-dev/client-application/pb"
 	configDevice "github.com/plgd-dev/client-application/service/config/device"
 	"github.com/plgd-dev/device/v2/client/core"
@@ -35,6 +34,7 @@ import (
 	"github.com/plgd-dev/device/v2/client/core/otm/manufacturer"
 	"github.com/plgd-dev/device/v2/pkg/net/coap"
 	"github.com/plgd-dev/device/v2/schema"
+	coapDtls "github.com/plgd-dev/go-coap/v3/dtls"
 	coapNet "github.com/plgd-dev/go-coap/v3/net"
 	"github.com/plgd-dev/go-coap/v3/options"
 	"github.com/plgd-dev/go-coap/v3/tcp"
@@ -46,7 +46,7 @@ import (
 )
 
 type AuthenticationClient interface {
-	DialDTLS(ctx context.Context, addr string, dtlsCfg *dtls.Config, opts ...udp.Option) (*coap.ClientCloseHandler, error)
+	DialDTLS(ctx context.Context, addr string, dtlsCfg coapDtls.DTLSv4ClientOptions, opts ...udp.Option) (*coap.ClientCloseHandler, error)
 	DialTLS(ctx context.Context, addr string, tlsCfg *tls.Config, opts ...tcp.Option) (*coap.ClientCloseHandler, error)
 	GetOwnerID() (string, error)
 	GetOwner() string
@@ -160,12 +160,12 @@ func (s *Service) getDialUDPOptions(secure bool) []udp.Option {
 	return dialOpts
 }
 
-func (s *Service) DialDTLS(ctx context.Context, addr string, dtlsCfg *dtls.Config, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
+func (s *Service) DialDTLS(ctx context.Context, addr string, dtlsCfg coapDtls.DTLSv4ClientOptions, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
 	return s.authenticationClient.DialDTLS(ctx, addr, dtlsCfg, append(s.getDialUDPOptions(true), opts...)...)
 }
 
-func (s *Service) DialOwnership(ctx context.Context, addr string, dtlsCfg *dtls.Config, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
-	return coap.DialUDPSecure(ctx, addr, dtlsCfg, append(s.getDialUDPOptions(true), opts...)...)
+func (s *Service) DialOwnership(ctx context.Context, addr string, dtlsCfg coapDtls.DTLSv4ClientOptions, opts ...udp.Option) (*coap.ClientCloseHandler, error) {
+	return coap.DialUDPSecureV4(ctx, addr, dtlsCfg, append(s.getDialUDPOptions(true), opts...)...)
 }
 
 type UDPClientConn struct {
@@ -242,11 +242,11 @@ func (s *Service) DeviceLogger() core.Logger {
 
 func (s *Service) GetDeviceConfiguration() core.DeviceConfiguration {
 	return core.DeviceConfiguration{
-		DialDTLS: s.DialDTLS,
-		DialUDP:  s.DialUDP,
-		DialTCP:  s.DialTCP,
-		DialTLS:  s.DialTLS,
-		Logger:   s.DeviceLogger(),
+		DialDTLSv4: s.DialDTLS,
+		DialUDP:    s.DialUDP,
+		DialTCP:    s.DialTCP,
+		DialTLS:    s.DialTLS,
+		Logger:     s.DeviceLogger(),
 		TLSConfig: &core.TLSConfig{
 			GetCertificate:            s.authenticationClient.GetIdentityCertificate,
 			GetCertificateAuthorities: s.authenticationClient.GetCertificateAuthorities,
@@ -271,12 +271,12 @@ func (s *Service) GetOwnershipClients() []otm.Client {
 }
 
 func (s *Service) getJustWorksClient() *justworks.Client {
-	return justworks.NewClient(justworks.WithDialDTLS(s.DialOwnership))
+	return justworks.NewClient(justworks.WithDialDTLSv4(s.DialOwnership))
 }
 
 func (s *Service) getManufacturerCertificateClient() *manufacturer.Client {
 	config := s.getConfig()
-	return manufacturer.NewClient(config.COAP.OwnershipTransfer.Manufacturer.TLS.GetCertificate(), config.COAP.OwnershipTransfer.Manufacturer.TLS.GetCAPool(), manufacturer.WithDialDTLS(s.DialOwnership))
+	return manufacturer.NewClient(config.COAP.OwnershipTransfer.Manufacturer.TLS.GetCertificate(), config.COAP.OwnershipTransfer.Manufacturer.TLS.GetCAPool(), manufacturer.WithDialDTLSv4(s.DialOwnership))
 }
 
 func (s *Service) GetOwnOptions() ([]core.OwnOption, error) {
